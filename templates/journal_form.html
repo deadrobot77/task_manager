@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}{{ form_action }} — MemoryBox{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h2>{{ form_action }}</h2>
+    <p class="panel-subtitle">Capture your thoughts, ideas, and memories</p>
+  </div>
+
+  <div class="form-container">
+    <form method="POST" action="{{ url_for('add_journal_entry') if form_action == 'Add Journal Entry' else url_for('edit_journal_entry', entry_id=entry.id) }}" class="journal-form">
+      {{ form.hidden_tag() }}
+
+      <div class="form-section">
+        <div class="form-group">
+          <label for="{{ form.title.id }}" class="form-label">
+            <span class="form-icon">📝</span>
+            {{ form.title.label.text }}
+            <span class="required">*</span>
+          </label>
+          {{ form.title(class="form-control", placeholder="What's on your mind?", autofocus=true) }}
+          {% if form.title.errors %}
+            <div class="form-error">{{ form.title.errors[0] }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.content.id }}" class="form-label">
+            <span class="form-icon">📄</span>
+            {{ form.content.label.text }}
+            <span class="required">*</span>
+          </label>
+          {{ form.content(class="form-control", placeholder="Write your thoughts, ideas, or memories here...", rows="8") }}
+          {% if form.content.errors %}
+            <div class="form-error">{{ form.content.errors[0] }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="{{ form.category.id }}" class="form-label">
+              <span class="form-icon">📂</span>
+              {{ form.category.label.text }}
+            </label>
+            {{ form.category(class="form-control", placeholder="e.g., Ideas, Memories, Work") }}
+            {% if form.category.errors %}
+              <div class="form-error">{{ form.category.errors[0] }}</div>
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.tags.id }}" class="form-label">
+              <span class="form-icon">🏷️</span>
+              {{ form.tags.label.text }}
+            </label>
+            {{ form.tags(class="form-control", placeholder="ideas, memories, work") }}
+            {% if form.tags.errors %}
+              <div class="form-error">{{ form.tags.errors[0] }}</div>
+            {% endif %}
+            <small class="form-help">Separate tags with commas</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.icon.id }}" class="form-label">
+            <span class="form-icon">🎨</span>
+            {{ form.icon.label.text }}
+          </label>
+          <div class="icon-picker-container">
+            {{ form.icon(class="form-control icon-input", placeholder="Choose an emoji...") }}
+            <div class="icon-suggestions">
+              <span class="icon-suggestion" data-icon="📖">📖</span>
+              <span class="icon-suggestion" data-icon="💭">💭</span>
+              <span class="icon-suggestion" data-icon="✨">✨</span>
+              <span class="icon-suggestion" data-icon="🌟">🌟</span>
+              <span class="icon-suggestion" data-icon="💡">💡</span>
+              <span class="icon-suggestion" data-icon="🎯">🎯</span>
+              <span class="icon-suggestion" data-icon="🌈">🌈</span>
+              <span class="icon-suggestion" data-icon="🦋">🦋</span>
+              <span class="icon-suggestion" data-icon="🌸">🌸</span>
+              <span class="icon-suggestion" data-icon="☀️">☀️</span>
+              <span class="icon-suggestion" data-icon="🌙">🌙</span>
+              <span class="icon-suggestion" data-icon="❤️">❤️</span>
+            </div>
+          </div>
+          {% if form.icon.errors %}
+            <div class="form-error">{{ form.icon.errors[0] }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-large">
+          <span class="btn-icon">💾</span>
+          {{ form_action }}
+        </button>
+        <a href="{{ url_for('journal') }}" class="btn btn-ghost btn-large">
+          <span class="btn-icon">↩️</span>
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('.journal-form');
+    const titleInput = document.querySelector('input[name="title"]');
+    const contentInput = document.querySelector('textarea[name="content"]');
+    const categoryInput = document.querySelector('input[name="category"]');
+    const tagsInput = document.querySelector('input[name="tags"]');
+    const iconInput = document.querySelector('input[name="icon"]');
+    const iconSuggestions = document.querySelectorAll('.icon-suggestion');
+    
+    // Auto-resize textarea
+    if (contentInput) {
+        contentInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+    }
+    
+    // Form validation
+    function validateForm() {
+        let isValid = true;
+        
+        // Clear previous errors
+        document.querySelectorAll('.form-error').forEach(error => error.remove());
+        
+        // Validate title
+        if (!titleInput.value.trim()) {
+            showError(titleInput, 'Title is required');
+            isValid = false;
+        } else if (titleInput.value.trim().length > 200) {
+            showError(titleInput, 'Title must be 200 characters or less');
+            isValid = false;
+        }
+        
+        // Validate content
+        if (!contentInput.value.trim()) {
+            showError(contentInput, 'Content is required');
+            isValid = false;
+        } else if (contentInput.value.trim().length > 5000) {
+            showError(contentInput, 'Content must be 5000 characters or less');
+            isValid = false;
+        }
+        
+        // Validate category
+        if (categoryInput.value.trim().length > 50) {
+            showError(categoryInput, 'Category must be 50 characters or less');
+            isValid = false;
+        }
+        
+        // Validate tags
+        if (tagsInput.value.trim().length > 500) {
+            showError(tagsInput, 'Tags must be 500 characters or less');
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+    
+    function showError(input, message) {
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'form-error';
+        errorDiv.textContent = message;
+        
+        const formGroup = input.closest('.form-group');
+        if (formGroup) {
+            formGroup.appendChild(errorDiv);
+        }
+    }
+    
+    // Real-time validation
+    titleInput.addEventListener('blur', validateForm);
+    contentInput.addEventListener('blur', validateForm);
+    categoryInput.addEventListener('blur', validateForm);
+    tagsInput.addEventListener('blur', validateForm);
+    
+    // Form submission
+    form.addEventListener('submit', function(e) {
+        if (!validateForm()) {
+            e.preventDefault();
+            // Scroll to first error
+            const firstError = document.querySelector('.form-error');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    });
+    
+    // Character counter for content
+    if (contentInput) {
+        const counter = document.createElement('div');
+        counter.className = 'char-counter';
+        counter.style.cssText = 'text-align: right; font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;';
+        
+        function updateCounter() {
+            const length = contentInput.value.length;
+            counter.textContent = `${length}/5000 characters`;
+            counter.style.color = length > 5000 ? 'var(--danger-color)' : 'var(--gray-500)';
+        }
+        
+        contentInput.addEventListener('input', updateCounter);
+        contentInput.parentNode.appendChild(counter);
+        updateCounter();
+    }
+    
+    // Icon picker functionality
+    if (iconSuggestions.length > 0) {
+        iconSuggestions.forEach(suggestion => {
+            suggestion.addEventListener('click', function() {
+                const icon = this.getAttribute('data-icon');
+                if (iconInput) {
+                    iconInput.value = icon;
+                    iconInput.focus();
+                }
+                
+                // Visual feedback
+                this.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 150);
+            });
+            
+            // Hover effects
+            suggestion.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.1)';
+            });
+            
+            suggestion.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+    }
+    
+    // Auto-focus title input
+    if (titleInput) {
+        titleInput.focus();
+    }
+});
+</script>
+
+<style>
+.form-help {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    font-style: italic;
+}
+
+.char-counter {
+    text-align: right;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    margin-top: 0.5rem;
+}
+
+.form-error {
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Icon Picker Styles */
+.icon-picker-container {
+    position: relative;
+}
+
+.icon-input {
+    font-size: 1.2rem;
+    text-align: center;
+    padding: 0.75rem;
+}
+
+.icon-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.icon-suggestion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.25rem;
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.icon-suggestion:hover {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+    transform: scale(1.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.icon-suggestion:active {
+    transform: scale(0.95);
+}
+
+/* Enhanced focus styles */
+.form-control:focus {
+    transform: scale(1.02);
+}
+</style>
+{% endblock %}

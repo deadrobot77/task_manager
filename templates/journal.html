@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}Personal Journal — MemoryBox{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h2>📖 Personal Journal</h2>
+    <p class="panel-subtitle">Your digital space for notes, ideas, and memories</p>
+    <div class="journal-stats">
+      <span class="stat-item">
+        <span class="stat-number">{{ total_entries }}</span>
+        <span class="stat-label">Total Entries</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-section">
+    <form method="GET" action="{{ url_for('journal') }}" class="filter-form">
+      <div class="form-group">
+        <label for="category">Category</label>
+        <select name="category" id="category" class="form-control">
+          <option value="">All Categories</option>
+          {% for category in categories %}
+            <option value="{{ category }}" {% if current_category == category %}selected{% endif %}>
+              {{ category }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="tag">Tag</label>
+        <select name="tag" id="tag" class="form-control">
+          <option value="">All Tags</option>
+          {% for tag in unique_tags %}
+            <option value="{{ tag }}" {% if current_tag == tag %}selected{% endif %}>
+              {{ tag }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="date">Date</label>
+        <input type="date" name="date" id="date" class="form-control" value="{{ current_date or '' }}">
+      </div>
+
+      <div class="form-group">
+        <label for="sort">Sort By</label>
+        <select name="sort" id="sort" class="form-control">
+          <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest First</option>
+          <option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+          <option value="title" {% if current_sort == 'title' %}selected{% endif %}>Title A-Z</option>
+          <option value="category" {% if current_sort == 'category' %}selected{% endif %}>Category</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="{{ url_for('journal') }}" class="btn btn-ghost">Clear</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Journal Entries -->
+  {% if entries %}
+    <div class="journal-entries">
+      {% for entry in entries %}
+        <div class="journal-entry">
+          <div class="entry-header">
+            <h3 class="entry-title">
+              {% if entry.icon %}<span class="entry-icon">{{ entry.icon }}</span>{% endif %}
+              {{ entry.title }}
+            </h3>
+            <div class="entry-meta">
+              <span class="entry-date">{{ entry.created_date.strftime('%B %d, %Y at %I:%M %p') }}</span>
+              {% if entry.category %}
+                <span class="entry-category">{{ entry.category }}</span>
+              {% endif %}
+            </div>
+          </div>
+          
+          <div class="entry-content">
+            {{ entry.content[:200] }}{% if entry.content|length > 200 %}...{% endif %}
+          </div>
+          
+          {% if entry.get_tags_list() %}
+            <div class="entry-tags">
+              {% for tag in entry.get_tags_list() %}
+                <span class="tag">{{ tag }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+          
+          <div class="entry-actions">
+            <a href="{{ url_for('edit_journal_entry', entry_id=entry.id) }}" class="btn btn-small btn-primary">Edit</a>
+            <a href="{{ url_for('delete_journal_entry', entry_id=entry.id) }}" class="btn btn-small btn-danger">Delete</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📝</div>
+      <h3>No journal entries yet</h3>
+      <p>Start documenting your thoughts, ideas, and memories!</p>
+      <a href="{{ url_for('add_journal_entry') }}" class="btn btn-primary">Add Your First Entry</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+.journal-stats {
+  display: flex;
+  gap: 2rem;
+  margin-top: 1rem;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.stat-number {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.stat-label {
+  font-size: 0.875rem;
+  color: var(--gray-600);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.filter-section {
+  padding: 1.5rem;
+  background: linear-gradient(135deg, var(--gray-50), var(--card-bg));
+  border-bottom: 1px solid var(--border-color);
+}
+
+.journal-entries {
+  padding: 1.5rem;
+}
+
+.journal-entry {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  transition: all 0.2s ease;
+}
+
+.journal-entry:hover {
+  border-color: var(--primary-color);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.entry-header {
+  margin-bottom: 1rem;
+}
+
+.entry-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-color);
+  margin-bottom: 0.5rem;
+}
+
+.entry-meta {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.entry-date {
+  color: var(--gray-500);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.entry-category {
+  background: linear-gradient(135deg, var(--primary-color), #3b82f6);
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.entry-content {
+  color: var(--gray-700);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.entry-tags {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.tag {
+  background: linear-gradient(135deg, var(--gray-100), var(--gray-200));
+  color: var(--gray-700);
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid var(--gray-300);
+}
+
+.entry-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+  .journal-stats {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .entry-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .entry-actions {
+    flex-direction: column;
+  }
+}
+</style>
+{% endblock %}

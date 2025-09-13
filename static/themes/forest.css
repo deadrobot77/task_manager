@@ -1,0 +1,103 @@
+/* Forest Green Theme */
+:root {
+    --bg-primary: #0f1419;
+    --bg-secondary: #1a2332;
+    --bg-tertiary: #2d3748;
+    --text-primary: #f7fafc;
+    --text-secondary: #e2e8f0;
+    --text-muted: #a0aec0;
+    --accent-primary: #38a169;
+    --accent-secondary: #48bb78;
+    --border-color: #4a5568;
+    --shadow-color: rgba(15, 20, 25, 0.5);
+    --success-color: #68d391;
+    --warning-color: #f6e05e;
+    --error-color: #fc8181;
+    
+    /* Login page overrides */
+    --login-bg-image: url('images3.jpg');
+    --login-overlay: rgba(15, 20, 25, 0.7);
+    --login-text-primary: #f7fafc;
+    --login-text-secondary: #e2e8f0;
+    --login-text-muted: #a0aec0;
+    --login-glass-bg: rgba(26, 35, 50, 0.4);
+    --login-glass-border: rgba(74, 85, 104, 0.6);
+    --login-input-bg: rgba(45, 55, 72, 0.4);
+    --login-input-border: rgba(74, 85, 104, 0.6);
+    --login-input-focus-bg: rgba(45, 55, 72, 0.6);
+    --login-input-focus-border: #38a169;
+    --login-btn-bg: linear-gradient(135deg, rgba(56, 161, 105, 0.3), rgba(56, 161, 105, 0.2));
+    --login-btn-border: #38a169;
+    --login-btn-hover-bg: linear-gradient(135deg, rgba(56, 161, 105, 0.4), rgba(56, 161, 105, 0.3));
+    --login-btn-hover-border: #48bb78;
+    --login-shadow: 0 8px 32px rgba(15, 20, 25, 0.4);
+    --login-alert-danger-bg: rgba(252, 129, 129, 0.2);
+    --login-alert-danger-border: #fc8181;
+    --login-alert-info-bg: rgba(56, 161, 105, 0.2);
+    --login-alert-info-border: #38a169;
+}
+
+body {
+    background: linear-gradient(135deg, var(--bg-primary) 0%, #2d5016 100%);
+    color: var(--text-primary);
+}
+
+.card, .glass-card {
+    background-color: rgba(26, 35, 50, 0.8);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+    backdrop-filter: blur(10px);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    border-color: var(--accent-primary);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--accent-secondary), #68d391);
+    border-color: var(--accent-secondary);
+}
+
+.form-control {
+    background-color: rgba(45, 55, 72, 0.8);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.form-control:focus {
+    background-color: rgba(45, 55, 72, 0.9);
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+}
+
+.navbar {
+    background-color: rgba(26, 35, 50, 0.9);
+    border-color: var(--border-color);
+}
+
+.table {
+    color: var(--text-primary);
+}
+
+.table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(45, 55, 72, 0.5);
+}
+
+.alert-success {
+    background-color: rgba(104, 211, 145, 0.2);
+    border-color: var(--success-color);
+    color: var(--success-color);
+}
+
+.alert-warning {
+    background-color: rgba(246, 224, 94, 0.2);
+    border-color: var(--warning-color);
+    color: var(--warning-color);
+}
+
+.alert-danger {
+    background-color: rgba(252, 129, 129, 0.2);
+    border-color: var(--error-color);
+    color: var(--error-color);
+}

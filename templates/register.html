@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MemoryBox Registration</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+</head>
+<body>
+    <!-- Floating background elements -->
+    <div class="floating-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+        <div class="shape shape-5"></div>
+        <div class="shape shape-6"></div>
+    </div>
+
+    <div class="login-container">
+        <div class="glass-card">
+            <div class="card-header">
+                <div class="logo">
+                    <span class="logo-icon">✨</span>
+                </div>
+                <h2 class="title">Join Task Manager</h2>
+                <p class="subtitle">Create your account and start managing tasks instantly</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('register') }}" class="login-form">
+                {{ form.hidden_tag() }}
+                
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                <span class="alert-icon">
+                                    {% if category == 'danger' %}⚠️{% elif category == 'success' %}✅{% else %}ℹ️{% endif %}
+                                </span>
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <div class="form-group">
+                    <div class="input-wrapper">
+                        <span class="input-icon">👤</span>
+                        {{ form.username(class="form-control", placeholder="Choose a username", autofocus=true) }}
+                    </div>
+                    {% if form.username.errors %}
+                        <div class="field-error">{{ form.username.errors[0] }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <div class="input-wrapper">
+                        <span class="input-icon">📧</span>
+                        {{ form.email(class="form-control", placeholder="Enter your email address") }}
+                    </div>
+                    {% if form.email.errors %}
+                        <div class="field-error">{{ form.email.errors[0] }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        {{ form.password(class="form-control", placeholder="Create a password") }}
+                    </div>
+                    {% if form.password.errors %}
+                        <div class="field-error">{{ form.password.errors[0] }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔐</span>
+                        {{ form.confirm_password(class="form-control", placeholder="Confirm your password") }}
+                    </div>
+                    {% if form.confirm_password.errors %}
+                        <div class="field-error">{{ form.confirm_password.errors[0] }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn">
+                    <span class="btn-text">Create Account & Start</span>
+                    <span class="btn-icon">🚀</span>
+                </button>
+            </form>
+
+            <div class="card-footer">
+                <p class="footer-text">Already have an account? 
+                    <a href="{{ url_for('login') }}" class="footer-link">Sign in here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add some interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input');
+            const button = document.querySelector('.btn');
+            const passwordInput = document.querySelector('input[name="password"]');
+            const confirmPasswordInput = document.querySelector('input[name="confirm_password"]');
+            
+            // Add focus effects
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.classList.add('focused');
+                });
+                
+                input.addEventListener('blur', function() {
+                    if (!this.value) {
+                        this.parentElement.classList.remove('focused');
+                    }
+                });
+            });
+            
+            // Password strength indicator
+            if (passwordInput) {
+                const strengthIndicator = document.createElement('div');
+                strengthIndicator.className = 'password-strength';
+                strengthIndicator.innerHTML = `
+                    <div class="strength-bar">
+                        <div class="strength-fill"></div>
+                    </div>
+                    <span class="strength-text">Password strength</span>
+                `;
+                passwordInput.parentElement.parentElement.appendChild(strengthIndicator);
+                
+                passwordInput.addEventListener('input', function() {
+                    const password = this.value;
+                    const strength = calculatePasswordStrength(password);
+                    updatePasswordStrength(strengthIndicator, strength);
+                });
+            }
+            
+            // Password confirmation validation
+            if (confirmPasswordInput && passwordInput) {
+                confirmPasswordInput.addEventListener('input', function() {
+                    const password = passwordInput.value;
+                    const confirmPassword = this.value;
+                    
+                    if (confirmPassword && password !== confirmPassword) {
+                        this.parentElement.classList.add('error');
+                        showPasswordMismatch(this);
+                    } else {
+                        this.parentElement.classList.remove('error');
+                        hidePasswordMismatch(this);
+                    }
+                });
+            }
+            
+            // Button click animation
+            button.addEventListener('click', function(e) {
+                this.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 150);
+            });
+            
+            // Auto-focus username input
+            const usernameInput = document.querySelector('input[name="username"]');
+            if (usernameInput) {
+                usernameInput.focus();
+            }
+        });
+        
+        function calculatePasswordStrength(password) {
+            let strength = 0;
+            if (password.length >= 6) strength += 1;
+            if (password.length >= 8) strength += 1;
+            if (/[a-z]/.test(password)) strength += 1;
+            if (/[A-Z]/.test(password)) strength += 1;
+            if (/[0-9]/.test(password)) strength += 1;
+            if (/[^A-Za-z0-9]/.test(password)) strength += 1;
+            return Math.min(strength, 5);
+        }
+        
+        function updatePasswordStrength(indicator, strength) {
+            const fill = indicator.querySelector('.strength-fill');
+            const text = indicator.querySelector('.strength-text');
+            
+            const percentages = [0, 20, 40, 60, 80, 100];
+            const colors = ['#ff4444', '#ff8800', '#ffaa00', '#88cc00', '#00aa00'];
+            const texts = ['Very Weak', 'Weak', 'Fair', 'Good', 'Strong'];
+            
+            fill.style.width = percentages[strength] + '%';
+            fill.style.background = colors[strength - 1] || '#ff4444';
+            text.textContent = strength > 0 ? texts[strength - 1] : 'Password strength';
+        }
+        
+        function showPasswordMismatch(input) {
+            let errorDiv = input.parentElement.parentElement.querySelector('.password-mismatch');
+            if (!errorDiv) {
+                errorDiv = document.createElement('div');
+                errorDiv.className = 'password-mismatch field-error';
+                errorDiv.textContent = 'Passwords do not match';
+                input.parentElement.parentElement.appendChild(errorDiv);
+            }
+        }
+        
+        function hidePasswordMismatch(input) {
+            const errorDiv = input.parentElement.parentElement.querySelector('.password-mismatch');
+            if (errorDiv) {
+                errorDiv.remove();
+            }
+        }
+    </script>
+
+    <style>
+        .field-error {
+            color: rgba(255, 100, 100, 0.9);
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            padding-left: 0.5rem;
+            animation: slideInDown 0.3s ease-out;
+        }
+        
+        .footer-link {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-link:hover {
+            color: rgba(255, 255, 255, 1);
+            text-decoration: underline;
+        }
+        
+        .password-strength {
+            margin-top: 0.5rem;
+        }
+        
+        .strength-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 0.25rem;
+        }
+        
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+        
+        .strength-text {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .input-wrapper.error {
+            border-color: rgba(255, 100, 100, 0.6) !important;
+            background: rgba(255, 100, 100, 0.1) !important;
+        }
+        
+        .password-mismatch {
+            animation: slideInDown 0.3s ease-out;
+        }
+    </style>
+</body>
+</html>

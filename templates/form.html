@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+
+{% block title %}{{ form_action }} — MemoryBox{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h2>{{ form_action }}</h2>
+    <p class="panel-subtitle">Fill in the details below to {{ form_action.lower() }}</p>
+  </div>
+
+  <div class="form-container">
+    <form method="POST" action="{{ url_for('add_task') if form_action == 'Add Task' else url_for('edit_task', task_id=task.id) }}" class="task-form">
+      {{ form.hidden_tag() }}
+
+      <div class="form-section">
+        <div class="form-group">
+          <label for="{{ form.title.id }}" class="form-label">
+            <span class="form-icon">📝</span>
+            {{ form.title.label.text }}
+            <span class="required">*</span>
+          </label>
+          {{ form.title(class="form-control", placeholder="Enter task title...", autofocus=true) }}
+          {% if form.title.errors %}
+            <div class="form-error">{{ form.title.errors[0] }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.description.id }}" class="form-label">
+            <span class="form-icon">📄</span>
+            {{ form.description.label.text }}
+          </label>
+          {{ form.description(class="form-control", placeholder="Describe your task in detail...", rows="4") }}
+          {% if form.description.errors %}
+            <div class="form-error">{{ form.description.errors[0] }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="{{ form.priority.id }}" class="form-label">
+              <span class="form-icon">⚡</span>
+              Priority Level
+              <span class="required">*</span>
+            </label>
+            <div class="priority-selector">
+              {% for value, label in [(1, "Critical"), (2, "High"), (3, "Medium"), (4, "Low"), (5, "Very Low")] %}
+                <label class="priority-option">
+                  <input type="radio" name="{{ form.priority.name }}" value="{{ value }}" 
+                         {% if form.priority.data == value %}checked{% endif %}
+                         class="priority-input">
+                  <span class="priority-label priority-{{ value }}">{{ label }}</span>
+                </label>
+              {% endfor %}
+            </div>
+            {% if form.priority.errors %}
+              <div class="form-error">{{ form.priority.errors[0] }}</div>
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.status.id }}" class="form-label">
+              <span class="form-icon">📊</span>
+              {{ form.status.label.text }}
+              <span class="required">*</span>
+            </label>
+            {{ form.status(class="form-control") }}
+            {% if form.status.errors %}
+              <div class="form-error">{{ form.status.errors[0] }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="{{ form.due_date.id }}" class="form-label">
+              <span class="form-icon">📅</span>
+              {{ form.due_date.label.text }}
+            </label>
+            {{ form.due_date(class="form-control") }}
+            {% if form.due_date.errors %}
+              <div class="form-error">{{ form.due_date.errors[0] }}</div>
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.icon.id }}" class="form-label">
+              <span class="form-icon">🎨</span>
+              {{ form.icon.label.text }}
+            </label>
+            <div class="icon-picker-container">
+              {{ form.icon(class="form-control icon-input", placeholder="Choose an emoji...") }}
+              <div class="icon-suggestions">
+                <span class="icon-suggestion" data-icon="📝">📝</span>
+                <span class="icon-suggestion" data-icon="💼">💼</span>
+                <span class="icon-suggestion" data-icon="🎯">🎯</span>
+                <span class="icon-suggestion" data-icon="📞">📞</span>
+                <span class="icon-suggestion" data-icon="🛒">🛒</span>
+                <span class="icon-suggestion" data-icon="🏠">🏠</span>
+                <span class="icon-suggestion" data-icon="💡">💡</span>
+                <span class="icon-suggestion" data-icon="⭐">⭐</span>
+                <span class="icon-suggestion" data-icon="🚀">🚀</span>
+                <span class="icon-suggestion" data-icon="📚">📚</span>
+                <span class="icon-suggestion" data-icon="🎨">🎨</span>
+                <span class="icon-suggestion" data-icon="💻">💻</span>
+              </div>
+            </div>
+            {% if form.icon.errors %}
+              <div class="form-error">{{ form.icon.errors[0] }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-large">
+          <span class="btn-icon">💾</span>
+          {{ form_action }}
+        </button>
+        <a href="{{ url_for('tasks') }}" class="btn btn-ghost btn-large">
+          <span class="btn-icon">↩️</span>
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('.task-form');
+    const titleInput = document.querySelector('input[name="title"]');
+    const descriptionInput = document.querySelector('textarea[name="description"]');
+    const dueDateInput = document.querySelector('input[name="due_date"]');
+    const priorityInputs = document.querySelectorAll('input[name="priority"]');
+    const iconInput = document.querySelector('input[name="icon"]');
+    const iconSuggestions = document.querySelectorAll('.icon-suggestion');
+    
+    // Auto-resize textarea
+    if (descriptionInput) {
+        descriptionInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+    }
+    
+    // Form validation
+    function validateForm() {
+        let isValid = true;
+        
+        // Clear previous errors
+        document.querySelectorAll('.form-error').forEach(error => error.remove());
+        
+        // Validate title
+        if (!titleInput.value.trim()) {
+            showError(titleInput, 'Title is required');
+            isValid = false;
+        } else if (titleInput.value.trim().length > 120) {
+            showError(titleInput, 'Title must be 120 characters or less');
+            isValid = false;
+        }
+        
+        // Validate description
+        if (descriptionInput.value.trim().length > 2000) {
+            showError(descriptionInput, 'Description must be 2000 characters or less');
+            isValid = false;
+        }
+        
+        // Validate priority
+        const selectedPriority = document.querySelector('input[name="priority"]:checked');
+        if (!selectedPriority) {
+            showError(document.querySelector('.priority-selector'), 'Please select a priority level');
+            isValid = false;
+        }
+        
+        // Validate due date
+        if (dueDateInput.value) {
+            const dueDate = new Date(dueDateInput.value);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            if (dueDate < today) {
+                showError(dueDateInput, 'Due date cannot be in the past');
+                isValid = false;
+            }
+        }
+        
+        return isValid;
+    }
+    
+    function showError(input, message) {
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'form-error';
+        errorDiv.textContent = message;
+        
+        const formGroup = input.closest('.form-group');
+        if (formGroup) {
+            formGroup.appendChild(errorDiv);
+        }
+    }
+    
+    // Real-time validation
+    titleInput.addEventListener('blur', validateForm);
+    descriptionInput.addEventListener('blur', validateForm);
+    dueDateInput.addEventListener('change', validateForm);
+    
+    priorityInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            // Clear priority error when selection is made
+            const priorityError = document.querySelector('.priority-selector').nextElementSibling;
+            if (priorityError && priorityError.classList.contains('form-error')) {
+                priorityError.remove();
+            }
+        });
+    });
+    
+    // Form submission
+    form.addEventListener('submit', function(e) {
+        if (!validateForm()) {
+            e.preventDefault();
+            // Scroll to first error
+            const firstError = document.querySelector('.form-error');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    });
+    
+    // Character counter for description
+    if (descriptionInput) {
+        const counter = document.createElement('div');
+        counter.className = 'char-counter';
+        counter.style.cssText = 'text-align: right; font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;';
+        
+        function updateCounter() {
+            const length = descriptionInput.value.length;
+            counter.textContent = `${length}/2000 characters`;
+            counter.style.color = length > 2000 ? 'var(--danger-color)' : 'var(--gray-500)';
+        }
+        
+        descriptionInput.addEventListener('input', updateCounter);
+        descriptionInput.parentNode.appendChild(counter);
+        updateCounter();
+    }
+    
+    // Icon picker functionality
+    if (iconSuggestions.length > 0) {
+        iconSuggestions.forEach(suggestion => {
+            suggestion.addEventListener('click', function() {
+                const icon = this.getAttribute('data-icon');
+                if (iconInput) {
+                    iconInput.value = icon;
+                    iconInput.focus();
+                }
+                
+                // Visual feedback
+                this.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 150);
+            });
+            
+            // Hover effects
+            suggestion.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.1)';
+            });
+            
+            suggestion.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+    }
+    
+    // Auto-focus title input
+    if (titleInput) {
+        titleInput.focus();
+    }
+});
+</script>
+
+<style>
+.char-counter {
+    text-align: right;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    margin-top: 0.5rem;
+}
+
+.form-error {
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Enhanced focus styles */
+.form-control:focus {
+    transform: scale(1.02);
+}
+
+.priority-input:checked + .priority-label {
+    animation: pulse 0.3s ease-out;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1.05); }
+}
+
+/* Icon Picker Styles */
+.icon-picker-container {
+    position: relative;
+}
+
+.icon-input {
+    font-size: 1.2rem;
+    text-align: center;
+    padding: 0.75rem;
+}
+
+.icon-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.icon-suggestion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.25rem;
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.icon-suggestion:hover {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+    transform: scale(1.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.icon-suggestion:active {
+    transform: scale(0.95);
+}
+</style>
+{% endblock %}

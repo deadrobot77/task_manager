@@ -1,0 +1,103 @@
+/* Sunset Orange Theme */
+:root {
+    --bg-primary: #1a0f0a;
+    --bg-secondary: #2d1b0f;
+    --bg-tertiary: #3d2817;
+    --text-primary: #fef7ed;
+    --text-secondary: #fed7aa;
+    --text-muted: #fdba74;
+    --accent-primary: #ea580c;
+    --accent-secondary: #f97316;
+    --border-color: #4c2a0f;
+    --shadow-color: rgba(26, 15, 10, 0.5);
+    --success-color: #f59e0b;
+    --warning-color: #fbbf24;
+    --error-color: #dc2626;
+    
+    /* Login page overrides */
+    --login-bg-image: url('images3.jpg');
+    --login-overlay: rgba(26, 15, 10, 0.7);
+    --login-text-primary: #fef7ed;
+    --login-text-secondary: #fed7aa;
+    --login-text-muted: #fdba74;
+    --login-glass-bg: rgba(45, 27, 15, 0.4);
+    --login-glass-border: rgba(76, 42, 15, 0.6);
+    --login-input-bg: rgba(61, 40, 23, 0.4);
+    --login-input-border: rgba(76, 42, 15, 0.6);
+    --login-input-focus-bg: rgba(61, 40, 23, 0.6);
+    --login-input-focus-border: #ea580c;
+    --login-btn-bg: linear-gradient(135deg, rgba(234, 88, 12, 0.3), rgba(234, 88, 12, 0.2));
+    --login-btn-border: #ea580c;
+    --login-btn-hover-bg: linear-gradient(135deg, rgba(234, 88, 12, 0.4), rgba(234, 88, 12, 0.3));
+    --login-btn-hover-border: #f97316;
+    --login-shadow: 0 8px 32px rgba(26, 15, 10, 0.4);
+    --login-alert-danger-bg: rgba(220, 38, 38, 0.2);
+    --login-alert-danger-border: #dc2626;
+    --login-alert-info-bg: rgba(234, 88, 12, 0.2);
+    --login-alert-info-border: #ea580c;
+}
+
+body {
+    background: linear-gradient(135deg, var(--bg-primary) 0%, #7c2d12 100%);
+    color: var(--text-primary);
+}
+
+.card, .glass-card {
+    background-color: rgba(45, 27, 15, 0.8);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+    backdrop-filter: blur(10px);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    border-color: var(--accent-primary);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--accent-secondary), #fb923c);
+    border-color: var(--accent-secondary);
+}
+
+.form-control {
+    background-color: rgba(61, 40, 23, 0.8);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.form-control:focus {
+    background-color: rgba(61, 40, 23, 0.9);
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+}
+
+.navbar {
+    background-color: rgba(45, 27, 15, 0.9);
+    border-color: var(--border-color);
+}
+
+.table {
+    color: var(--text-primary);
+}
+
+.table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(61, 40, 23, 0.5);
+}
+
+.alert-success {
+    background-color: rgba(245, 158, 11, 0.2);
+    border-color: var(--success-color);
+    color: var(--success-color);
+}
+
+.alert-warning {
+    background-color: rgba(251, 191, 36, 0.2);
+    border-color: var(--warning-color);
+    color: var(--warning-color);
+}
+
+.alert-danger {
+    background-color: rgba(220, 38, 38, 0.2);
+    border-color: var(--error-color);
+    color: var(--error-color);
+}

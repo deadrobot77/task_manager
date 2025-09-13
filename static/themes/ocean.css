@@ -1,0 +1,103 @@
+/* Ocean Blue Theme */
+:root {
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-tertiary: #334155;
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --accent-primary: #0ea5e9;
+    --accent-secondary: #38bdf8;
+    --border-color: #475569;
+    --shadow-color: rgba(15, 23, 42, 0.5);
+    --success-color: #10b981;
+    --warning-color: #f59e0b;
+    --error-color: #ef4444;
+    
+    /* Login page overrides */
+    --login-bg-image: url('images3.jpg');
+    --login-overlay: rgba(15, 23, 42, 0.7);
+    --login-text-primary: #f1f5f9;
+    --login-text-secondary: #cbd5e1;
+    --login-text-muted: #94a3b8;
+    --login-glass-bg: rgba(30, 41, 59, 0.4);
+    --login-glass-border: rgba(71, 85, 105, 0.6);
+    --login-input-bg: rgba(51, 65, 85, 0.4);
+    --login-input-border: rgba(71, 85, 105, 0.6);
+    --login-input-focus-bg: rgba(51, 65, 85, 0.6);
+    --login-input-focus-border: #0ea5e9;
+    --login-btn-bg: linear-gradient(135deg, rgba(14, 165, 233, 0.3), rgba(14, 165, 233, 0.2));
+    --login-btn-border: #0ea5e9;
+    --login-btn-hover-bg: linear-gradient(135deg, rgba(14, 165, 233, 0.4), rgba(14, 165, 233, 0.3));
+    --login-btn-hover-border: #38bdf8;
+    --login-shadow: 0 8px 32px rgba(15, 23, 42, 0.4);
+    --login-alert-danger-bg: rgba(239, 68, 68, 0.2);
+    --login-alert-danger-border: #ef4444;
+    --login-alert-info-bg: rgba(14, 165, 233, 0.2);
+    --login-alert-info-border: #0ea5e9;
+}
+
+body {
+    background: linear-gradient(135deg, var(--bg-primary) 0%, #1e40af 100%);
+    color: var(--text-primary);
+}
+
+.card, .glass-card {
+    background-color: rgba(30, 41, 59, 0.8);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+    backdrop-filter: blur(10px);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    border-color: var(--accent-primary);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--accent-secondary), #60a5fa);
+    border-color: var(--accent-secondary);
+}
+
+.form-control {
+    background-color: rgba(51, 65, 85, 0.8);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.form-control:focus {
+    background-color: rgba(51, 65, 85, 0.9);
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+}
+
+.navbar {
+    background-color: rgba(30, 41, 59, 0.9);
+    border-color: var(--border-color);
+}
+
+.table {
+    color: var(--text-primary);
+}
+
+.table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(51, 65, 85, 0.5);
+}
+
+.alert-success {
+    background-color: rgba(16, 185, 129, 0.2);
+    border-color: var(--success-color);
+    color: var(--success-color);
+}
+
+.alert-warning {
+    background-color: rgba(245, 158, 11, 0.2);
+    border-color: var(--warning-color);
+    color: var(--warning-color);
+}
+
+.alert-danger {
+    background-color: rgba(239, 68, 68, 0.2);
+    border-color: var(--error-color);
+    color: var(--error-color);
+}
